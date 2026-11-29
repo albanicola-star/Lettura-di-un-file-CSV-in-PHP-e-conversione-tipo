@@ -2,7 +2,6 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lettura File CSV</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -12,17 +11,10 @@
 
     <?php
     $file = fopen('pokemon.csv', 'r');
-
-    if (!$file) {
-        die("Errore nell'apertura del file");
-    }
-
-    $headers = fgetcsv($file, 0, ',');
+    fgetcsv($file);
 
     $data = [];
     while (($row = fgetcsv($file, 0, ',')) !== false) {
-        if (count($row) < 13) continue;
-
         $data[] = [
             '#'          => (int) $row[0],
             'Name'       => (string) $row[1],
@@ -36,33 +28,48 @@
             'Sp. Def'    => (int) $row[9],
             'Speed'      => (int) $row[10],
             'Generation' => (int) $row[11],
-            'Legendary'  => filter_var($row[12], FILTER_VALIDATE_BOOLEAN)
+            'Legendary'  => $row[12] === 'True'
         ];
     }
-
     fclose($file);
     // var_dump($data);
 
     echo "<table>";
+    echo "<tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Type 1</th>
+            <th>Type 2</th>
+            <th>Total</th>
+            <th>HP</th>
+            <th>Attack</th>
+            <th>Defense</th>
+            <th>Sp. Atk</th>
+            <th>Sp. Def</th>
+            <th>Speed</th>
+            <th>Generation</th>
+            <th>Legendary</th>
+          </tr>";
 
-    echo "<tr>";
-    foreach ($headers as $cell) {
-        echo "<th>" . htmlspecialchars($cell) . "</th>";
+    for ($i = 0; $i < count($data); $i++) {
+        $leg = $data[$i]['Legendary'] ? 'True' : 'False';
+        
+        echo "<tr>
+                <td>{$data[$i]['#']}</td>
+                <td>{$data[$i]['Name']}</td>
+                <td>{$data[$i]['Type 1']}</td>
+                <td>{$data[$i]['Type 2']}</td>
+                <td>{$data[$i]['Total']}</td>
+                <td>{$data[$i]['HP']}</td>
+                <td>{$data[$i]['Attack']}</td>
+                <td>{$data[$i]['Defense']}</td>
+                <td>{$data[$i]['Sp. Atk']}</td>
+                <td>{$data[$i]['Sp. Def']}</td>
+                <td>{$data[$i]['Speed']}</td>
+                <td>{$data[$i]['Generation']}</td>
+                <td>$leg</td>
+              </tr>";
     }
-    echo "</tr>";
-
-    foreach ($data as $pokemon) {
-        echo "<tr>";
-        foreach ($pokemon as $key => $cell) {
-            if ($key === 'Legendary') {
-                echo "<td>" . ($cell ? 'True' : 'False') . "</td>";
-            } else {
-                echo "<td>" . htmlspecialchars((string) $cell) . "</td>";
-            }
-        }
-        echo "</tr>";
-    }
-
     echo "</table>";
     ?>
 
